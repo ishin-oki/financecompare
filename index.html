@@ -1,0 +1,1353 @@
+<!-- 沖愛ビルド 金利シミュレーター v1.0 / portable build -->
+<style>
+#oab-mortgage-simulator-v1 {
+  --oab-ink: #1d292d;
+  --oab-muted: #667378;
+  --oab-paper: #f4f2ed;
+  --oab-white: #fff;
+  --oab-line: #d9ddd9;
+  --oab-soft: #e7ece8;
+  --oab-accent: #14756d;
+  --oab-accent-dark: #0e554f;
+  --oab-sand: #d7c9ae;
+  --oab-s1: #14756d;
+  --oab-s2: #5f63a8;
+  --oab-s3: #b06b3d;
+  --oab-s4: #76644f;
+  --oab-radius: 3px;
+  color: var(--oab-ink);
+  background: var(--oab-paper);
+  font-family: "Noto Sans JP", "Yu Gothic", YuGothic, "Hiragino Kaku Gothic ProN", sans-serif;
+  font-feature-settings: "palt";
+  line-height: 1.7;
+  overflow: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+#oab-mortgage-simulator-v1 *,
+#oab-mortgage-simulator-v1 *::before,
+#oab-mortgage-simulator-v1 *::after { box-sizing: border-box; }
+#oab-mortgage-simulator-v1 button,
+#oab-mortgage-simulator-v1 input,
+#oab-mortgage-simulator-v1 select { font: inherit; }
+#oab-mortgage-simulator-v1 button,
+#oab-mortgage-simulator-v1 summary,
+#oab-mortgage-simulator-v1 a { -webkit-tap-highlight-color: transparent; }
+#oab-mortgage-simulator-v1 button { color: inherit; }
+#oab-mortgage-simulator-v1 [hidden] { display: none !important; }
+#oab-mortgage-simulator-v1 .oab-shell { width: min(1160px, calc(100% - 32px)); margin-inline: auto; }
+
+#oab-mortgage-simulator-v1 .oab-hero {
+  position: relative;
+  isolation: isolate;
+  color: #f8faf8;
+  background: var(--oab-ink);
+  overflow: hidden;
+}
+#oab-mortgage-simulator-v1 .oab-hero::before {
+  content: "";
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  right: -180px;
+  top: -145px;
+  border: 1px solid rgb(255 255 255 / .13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 62px rgb(255 255 255 / .025), 0 0 0 124px rgb(255 255 255 / .02);
+  z-index: -1;
+}
+#oab-mortgage-simulator-v1 .oab-hero__grain {
+  position: absolute;
+  inset: 0;
+  opacity: .055;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+#oab-mortgage-simulator-v1 .oab-hero__inner { padding: 72px 0 42px; }
+#oab-mortgage-simulator-v1 .oab-kicker,
+#oab-mortgage-simulator-v1 .oab-section-no {
+  margin: 0 0 18px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+#oab-mortgage-simulator-v1 .oab-kicker { color: #9cd4ce; }
+#oab-mortgage-simulator-v1 .oab-hero h1 {
+  margin: 0;
+  max-width: 780px;
+  font-size: clamp(36px, 8.5vw, 72px);
+  line-height: 1.17;
+  letter-spacing: -.055em;
+  font-weight: 760;
+}
+#oab-mortgage-simulator-v1 .oab-hero h1 span { color: #a8dcd7; }
+#oab-mortgage-simulator-v1 .oab-hero__lead {
+  max-width: 650px;
+  margin: 28px 0 0;
+  color: #d8e0df;
+  font-size: clamp(15px, 3.7vw, 18px);
+}
+#oab-mortgage-simulator-v1 .oab-hero__note {
+  margin-top: 38px;
+  padding: 20px 0 0 20px;
+  border-top: 1px solid rgb(255 255 255 / .22);
+  border-left: 1px solid rgb(255 255 255 / .22);
+}
+#oab-mortgage-simulator-v1 .oab-note-index { display: block; margin-bottom: 8px; color: #91aaa8; font-size: 10px; letter-spacing: .15em; }
+#oab-mortgage-simulator-v1 .oab-hero__note p { margin: 0; color: #ced7d5; font-size: 13px; line-height: 1.7; }
+#oab-mortgage-simulator-v1 .oab-hero__note strong { color: #fff; }
+
+#oab-mortgage-simulator-v1 .oab-steps { display: grid; grid-template-columns: repeat(3, 1fr); }
+#oab-mortgage-simulator-v1 .oab-step {
+  min-height: 66px;
+  padding: 10px 6px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / .18);
+  background: transparent;
+  color: #9aa7a6;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background .25s ease, color .25s ease;
+}
+#oab-mortgage-simulator-v1 .oab-step + .oab-step { border-left: 1px solid rgb(255 255 255 / .18); }
+#oab-mortgage-simulator-v1 .oab-step span { display: block; color: inherit; font-size: 9px; letter-spacing: .12em; }
+#oab-mortgage-simulator-v1 .oab-step.is-active { background: #f4f2ed; color: var(--oab-accent-dark); }
+#oab-mortgage-simulator-v1 .oab-step:focus-visible,
+#oab-mortgage-simulator-v1 button:focus-visible,
+#oab-mortgage-simulator-v1 a:focus-visible,
+#oab-mortgage-simulator-v1 summary:focus-visible,
+#oab-mortgage-simulator-v1 input:focus-visible,
+#oab-mortgage-simulator-v1 select:focus-visible { outline: 3px solid #50a9a0; outline-offset: 3px; }
+
+#oab-mortgage-simulator-v1 .oab-noscript { margin-block: 24px; padding: 18px; background: #fff4de; border: 1px solid #dfc89b; }
+#oab-mortgage-simulator-v1 .oab-workspace { min-height: 60vh; padding: 58px 0 90px; }
+#oab-mortgage-simulator-v1 .oab-panel { animation: oabPanelIn .45s cubic-bezier(.22,.8,.32,1) both; }
+@keyframes oabPanelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+#oab-mortgage-simulator-v1 .oab-section-head { margin-bottom: 38px; }
+#oab-mortgage-simulator-v1 .oab-section-no { color: var(--oab-accent); }
+#oab-mortgage-simulator-v1 .oab-section-head h2,
+#oab-mortgage-simulator-v1 .oab-results__masthead h2 {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 48px);
+  line-height: 1.25;
+  letter-spacing: -.045em;
+}
+#oab-mortgage-simulator-v1 .oab-section-head > p { margin: 18px 0 0; color: var(--oab-muted); font-size: 14px; }
+
+#oab-mortgage-simulator-v1 .oab-form-grid { display: grid; gap: 22px; }
+#oab-mortgage-simulator-v1 .oab-field { display: grid; gap: 8px; min-width: 0; }
+#oab-mortgage-simulator-v1 .oab-field > label,
+#oab-mortgage-simulator-v1 .oab-field > span:first-child,
+#oab-mortgage-simulator-v1 .oab-field legend { font-size: 13px; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-field small { color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 fieldset.oab-field { margin: 0; padding: 0; border: 0; }
+#oab-mortgage-simulator-v1 fieldset.oab-field legend { margin-bottom: 8px; }
+#oab-mortgage-simulator-v1 input,
+#oab-mortgage-simulator-v1 select {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 13px;
+  border: 1px solid #bbc4c1;
+  border-radius: var(--oab-radius);
+  background: #fff;
+  color: var(--oab-ink);
+}
+#oab-mortgage-simulator-v1 input:hover,
+#oab-mortgage-simulator-v1 select:hover { border-color: #889692; }
+#oab-mortgage-simulator-v1 .oab-input-unit { display: flex; align-items: stretch; border: 1px solid #bbc4c1; border-radius: var(--oab-radius); background: #fff; overflow: hidden; }
+#oab-mortgage-simulator-v1 .oab-input-unit:focus-within { outline: 3px solid #50a9a0; outline-offset: 3px; }
+#oab-mortgage-simulator-v1 .oab-input-unit input { border: 0; outline: 0 !important; min-width: 0; }
+#oab-mortgage-simulator-v1 .oab-input-unit > span,
+#oab-mortgage-simulator-v1 .oab-input-unit > b { display: flex; align-items: center; padding: 0 14px; color: var(--oab-muted); white-space: nowrap; font-size: 13px; font-weight: 600; }
+#oab-mortgage-simulator-v1 .oab-input-unit--large input { min-height: 70px; font-size: clamp(28px, 8vw, 40px); font-weight: 750; letter-spacing: -.035em; }
+#oab-mortgage-simulator-v1 .oab-input-unit--large > span { font-size: 16px; }
+#oab-mortgage-simulator-v1 .oab-segmented { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #bbc4c1; border-radius: var(--oab-radius); overflow: hidden; }
+#oab-mortgage-simulator-v1 .oab-segmented button { min-height: 52px; border: 0; background: #fff; cursor: pointer; font-size: 13px; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-segmented button + button { border-left: 1px solid #d8dddb; }
+#oab-mortgage-simulator-v1 .oab-segmented button.is-selected { background: var(--oab-accent); color: #fff; }
+#oab-mortgage-simulator-v1 .oab-inline-field { display: grid; grid-template-columns: 1fr 86px 26px; align-items: center; gap: 8px; margin-top: 10px; color: var(--oab-muted); font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-inline-field input { min-height: 44px; text-align: right; }
+
+#oab-mortgage-simulator-v1 .oab-advanced { margin-top: 30px; border-block: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-advanced summary { min-height: 74px; display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer; }
+#oab-mortgage-simulator-v1 .oab-advanced summary::-webkit-details-marker { display: none; }
+#oab-mortgage-simulator-v1 .oab-advanced summary span { display: grid; }
+#oab-mortgage-simulator-v1 .oab-advanced summary small { color: var(--oab-muted); }
+#oab-mortgage-simulator-v1 .oab-advanced summary i { position: relative; width: 22px; height: 22px; }
+#oab-mortgage-simulator-v1 .oab-advanced summary i::before,
+#oab-mortgage-simulator-v1 .oab-advanced summary i::after { content: ""; position: absolute; top: 10px; left: 2px; width: 18px; height: 1px; background: var(--oab-ink); transition: transform .2s ease; }
+#oab-mortgage-simulator-v1 .oab-advanced summary i::after { transform: rotate(90deg); }
+#oab-mortgage-simulator-v1 .oab-advanced[open] summary i::after { transform: rotate(0); }
+#oab-mortgage-simulator-v1 .oab-advanced__body { display: grid; gap: 20px; padding: 10px 0 30px; }
+
+#oab-mortgage-simulator-v1 .oab-panel-actions { display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
+#oab-mortgage-simulator-v1 .oab-panel-actions > p { margin: 0; color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-button {
+  min-height: 54px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 13px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--oab-radius);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 750;
+  transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+#oab-mortgage-simulator-v1 .oab-button:hover { transform: translateY(-2px); }
+#oab-mortgage-simulator-v1 .oab-button--primary { background: var(--oab-accent); color: #fff; }
+#oab-mortgage-simulator-v1 .oab-button--primary:hover { background: var(--oab-accent-dark); }
+#oab-mortgage-simulator-v1 .oab-button--ghost { border-color: #aeb8b5; background: transparent; }
+#oab-mortgage-simulator-v1 .oab-button--text { background: transparent; color: var(--oab-accent-dark); }
+#oab-mortgage-simulator-v1 .oab-button--light { background: #fff; color: var(--oab-ink); }
+
+#oab-mortgage-simulator-v1 .oab-scenario-intro { display: grid; gap: 8px; margin-bottom: 24px; padding: 18px; background: #e4ebe7; border-left: 3px solid var(--oab-accent); }
+#oab-mortgage-simulator-v1 .oab-scenario-intro p { margin: 0; font-size: 13px; }
+#oab-mortgage-simulator-v1 .oab-scenario-intro span { color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-scenario-list { display: grid; gap: 20px; }
+#oab-mortgage-simulator-v1 .oab-scenario-card { background: #fff; border: 1px solid var(--oab-line); border-top: 4px solid var(--scenario-color, var(--oab-accent)); box-shadow: 0 12px 36px rgb(29 41 45 / .045); }
+#oab-mortgage-simulator-v1 .oab-scenario-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px; border-bottom: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-scenario-label { display: flex; align-items: center; gap: 10px; }
+#oab-mortgage-simulator-v1 .oab-scenario-badge { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; background: var(--scenario-color); color: #fff; font-weight: 800; }
+#oab-mortgage-simulator-v1 .oab-scenario-label input { min-height: 40px; padding: 6px 8px; border-color: transparent; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-scenario-label input:hover,
+#oab-mortgage-simulator-v1 .oab-scenario-label input:focus { border-color: #bbc4c1; }
+#oab-mortgage-simulator-v1 .oab-icon-button { min-width: 44px; min-height: 44px; border: 1px solid var(--oab-line); background: #fff; cursor: pointer; }
+#oab-mortgage-simulator-v1 .oab-scenario-card__body { padding: 18px; }
+#oab-mortgage-simulator-v1 .oab-preset-label { display: grid; gap: 6px; margin-bottom: 18px; font-size: 12px; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-rate-list { display: grid; gap: 8px; }
+#oab-mortgage-simulator-v1 .oab-rate-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; padding: 12px; background: #f7f7f4; }
+#oab-mortgage-simulator-v1 .oab-rate-row label { display: grid; gap: 4px; color: var(--oab-muted); font-size: 10px; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-rate-row .oab-input-unit input { min-height: 44px; padding: 7px 9px; }
+#oab-mortgage-simulator-v1 .oab-rate-row .oab-input-unit > b { padding: 0 8px; font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-rate-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 4px; }
+#oab-mortgage-simulator-v1 .oab-rate-actions button { width: 44px; height: 44px; border: 1px solid var(--oab-line); background: #fff; cursor: pointer; }
+#oab-mortgage-simulator-v1 .oab-rate-add { min-height: 48px; width: 100%; margin-top: 10px; border: 1px dashed #9aa7a4; background: transparent; cursor: pointer; color: var(--oab-accent-dark); font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-preset-note { margin: 14px 0 0; color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-scenario-footer { display: flex; flex-direction: column; gap: 10px; align-items: stretch; margin-top: 20px; }
+#oab-mortgage-simulator-v1 .oab-scenario-footer span { color: var(--oab-muted); font-size: 11px; text-align: center; }
+
+#oab-mortgage-simulator-v1 .oab-results__masthead { margin-bottom: 34px; }
+#oab-mortgage-simulator-v1 .oab-results__masthead > p:last-child { color: var(--oab-muted); }
+#oab-mortgage-simulator-v1 .oab-conclusion { position: relative; padding: 30px 22px; background: #fff; border: 1px solid var(--oab-line); overflow: hidden; }
+#oab-mortgage-simulator-v1 .oab-conclusion::after { content: "＝"; position: absolute; right: -5px; top: -40px; color: #edf1ee; font: 150px/1 sans-serif; z-index: 0; }
+#oab-mortgage-simulator-v1 .oab-conclusion > * { position: relative; z-index: 1; }
+#oab-mortgage-simulator-v1 .oab-conclusion > p { margin: 0 0 8px; color: var(--oab-accent); font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+#oab-mortgage-simulator-v1 .oab-conclusion h3 { margin: 0 0 22px; font-size: 26px; }
+#oab-mortgage-simulator-v1 #oab-conclusion-copy { display: grid; gap: 14px; }
+#oab-mortgage-simulator-v1 #oab-conclusion-copy p { margin: 0; padding-left: 18px; border-left: 2px solid var(--oab-sand); font-size: 14px; }
+#oab-mortgage-simulator-v1 .oab-result-section { padding-top: 70px; }
+#oab-mortgage-simulator-v1 .oab-result-heading { display: grid; grid-template-columns: 38px 1fr; gap: 12px; margin-bottom: 24px; }
+#oab-mortgage-simulator-v1 .oab-result-heading > span { color: var(--oab-accent); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+#oab-mortgage-simulator-v1 .oab-result-heading h3 { margin: 0; font-size: clamp(24px, 6vw, 34px); line-height: 1.25; letter-spacing: -.035em; }
+#oab-mortgage-simulator-v1 .oab-result-heading p { margin: 6px 0 0; color: var(--oab-muted); font-size: 12px; }
+
+#oab-mortgage-simulator-v1 .oab-summary-grid { display: grid; gap: 12px; }
+#oab-mortgage-simulator-v1 .oab-summary-card { position: relative; min-height: 176px; padding: 20px; background: #fff; border-top: 3px solid var(--scenario-color); box-shadow: 0 10px 30px rgb(29 41 45 / .04); }
+#oab-mortgage-simulator-v1 .oab-summary-card__label { display: flex; align-items: center; gap: 8px; color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-summary-card__label b { color: var(--scenario-color); font-size: 13px; }
+#oab-mortgage-simulator-v1 .oab-summary-card__value { margin: 24px 0 6px; font-size: clamp(30px, 8vw, 43px); line-height: 1; font-weight: 780; letter-spacing: -.045em; }
+#oab-mortgage-simulator-v1 .oab-summary-card__value small { font-size: 14px; letter-spacing: 0; }
+#oab-mortgage-simulator-v1 .oab-summary-card > small { color: var(--oab-muted); font-size: 11px; }
+
+#oab-mortgage-simulator-v1 .oab-chart-card { background: #fff; border: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-chart-legend { display: flex; flex-wrap: wrap; gap: 12px 18px; padding: 16px; border-bottom: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-chart-legend span { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-chart-legend i { width: 20px; height: 3px; display: inline-block; background: var(--legend-color); }
+#oab-mortgage-simulator-v1 .oab-chart-scroll { overflow-x: auto; }
+#oab-mortgage-simulator-v1 .oab-chart { min-width: 680px; width: 100%; height: auto; min-height: 330px; display: block; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-grid { stroke: #e5e8e6; stroke-width: 1; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-axis-text { fill: #6a7678; font-size: 10px; font-family: sans-serif; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-series { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-change-line { stroke: #aab2af; stroke-width: 1; stroke-dasharray: 4 5; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-change-label { fill: #75817e; font-size: 9px; }
+#oab-mortgage-simulator-v1 .oab-chart .oab-emphasis { fill: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#oab-mortgage-simulator-v1 .oab-data-table { border-top: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-data-table summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-size: 12px; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-table-scroll { overflow-x: auto; }
+#oab-mortgage-simulator-v1 table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#oab-mortgage-simulator-v1 th,
+#oab-mortgage-simulator-v1 td { padding: 12px 14px; border-bottom: 1px solid var(--oab-line); text-align: right; white-space: nowrap; }
+#oab-mortgage-simulator-v1 th:first-child,
+#oab-mortgage-simulator-v1 td:first-child { text-align: left; }
+#oab-mortgage-simulator-v1 thead th { background: #f0f3f0; color: #4f5d5e; font-size: 10px; letter-spacing: .04em; }
+#oab-mortgage-simulator-v1 .oab-comparison-wrap { background: #fff; border: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-comparison-table th:first-child,
+#oab-mortgage-simulator-v1 .oab-comparison-table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 8px 0 14px rgb(29 41 45 / .05); }
+#oab-mortgage-simulator-v1 .oab-comparison-table thead th:first-child { background: #f0f3f0; }
+
+#oab-mortgage-simulator-v1 .oab-quick__body { padding: 22px; background: var(--oab-ink); color: #fff; }
+#oab-mortgage-simulator-v1 .oab-quick__body label { display: grid; gap: 8px; font-size: 12px; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-quick__body select { color: var(--oab-ink); }
+#oab-mortgage-simulator-v1 .oab-quick__buttons { display: grid; gap: 8px; margin-top: 16px; }
+#oab-mortgage-simulator-v1 .oab-quick__buttons button { min-height: 48px; padding: 10px; border: 1px solid rgb(255 255 255 / .3); background: transparent; color: #fff; cursor: pointer; font-weight: 700; }
+#oab-mortgage-simulator-v1 .oab-quick__buttons button:hover { background: #fff; color: var(--oab-ink); }
+#oab-mortgage-simulator-v1 #oab-quick-message { margin: 12px 0 0; color: #b9d9d6; font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-term-comparison { display: grid; gap: 10px; }
+#oab-mortgage-simulator-v1 .oab-term-switch { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 12px; border: 1px solid #aeb8b5; }
+#oab-mortgage-simulator-v1 .oab-term-switch button { min-height: 48px; border: 0; background: transparent; cursor: pointer; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-term-switch button + button { border-left: 1px solid #aeb8b5; }
+#oab-mortgage-simulator-v1 .oab-term-switch button.is-selected { background: var(--oab-ink); color: #fff; }
+#oab-mortgage-simulator-v1 .oab-term-card { padding: 18px; background: #fff; border-left: 3px solid var(--oab-accent); transition: transform .2s ease, box-shadow .2s ease; }
+#oab-mortgage-simulator-v1 .oab-term-card.is-selected { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(29 41 45 / .10); }
+#oab-mortgage-simulator-v1 .oab-term-card h4 { margin: 0 0 14px; font-size: 20px; }
+#oab-mortgage-simulator-v1 .oab-term-card dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0; font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-term-card dt { color: var(--oab-muted); }
+#oab-mortgage-simulator-v1 .oab-term-card dd { margin: 0; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-fact-note { margin: 16px 0 0; padding: 16px 18px; border-left: 2px solid var(--oab-sand); background: rgb(255 255 255 / .58); font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-household-grid { display: grid; gap: 10px; }
+#oab-mortgage-simulator-v1 .oab-household-card { padding: 20px; background: #fff; }
+#oab-mortgage-simulator-v1 .oab-household-card span { display: block; color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-household-card b { display: block; margin-top: 8px; font-size: 27px; }
+#oab-mortgage-simulator-v1 .oab-detail-list { display: grid; gap: 10px; }
+#oab-mortgage-simulator-v1 .oab-detail-item { background: #fff; border: 1px solid var(--oab-line); }
+#oab-mortgage-simulator-v1 .oab-detail-item summary { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; list-style: none; cursor: pointer; font-weight: 750; }
+#oab-mortgage-simulator-v1 .oab-detail-item summary::-webkit-details-marker { display: none; }
+#oab-mortgage-simulator-v1 .oab-detail-item summary b { display: inline-flex; align-items: center; gap: 8px; }
+#oab-mortgage-simulator-v1 .oab-detail-item summary b::before { content: attr(data-label); width: 28px; height: 28px; display: grid; place-items: center; background: var(--scenario-color); color: #fff; font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-detail-item summary span { color: var(--oab-accent-dark); font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-detail-body { padding: 0 16px 18px; }
+#oab-mortgage-simulator-v1 .oab-detail-body p { color: var(--oab-muted); font-size: 11px; }
+#oab-mortgage-simulator-v1 .oab-result-tools { display: grid; gap: 10px; padding-top: 54px; }
+#oab-mortgage-simulator-v1 #oab-tool-status { min-height: 1.7em; margin: 0; color: var(--oab-accent-dark); font-size: 11px; text-align: center; }
+
+#oab-mortgage-simulator-v1 .oab-questions { margin-top: 86px; padding: 38px 22px; background: #e1e7e2; }
+#oab-mortgage-simulator-v1 .oab-questions .oab-kicker { color: var(--oab-accent); }
+#oab-mortgage-simulator-v1 .oab-questions h3 { margin: 0 0 28px; font-size: clamp(28px, 7vw, 42px); line-height: 1.3; letter-spacing: -.04em; }
+#oab-mortgage-simulator-v1 .oab-questions ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+#oab-mortgage-simulator-v1 .oab-questions li { position: relative; padding: 15px 0 15px 27px; border-top: 1px solid #bdc8c1; font-size: 13px; }
+#oab-mortgage-simulator-v1 .oab-questions li::before { content: "?"; position: absolute; left: 2px; color: var(--oab-accent); font-weight: 800; }
+#oab-mortgage-simulator-v1 .oab-cta { position: relative; padding: 50px 22px; background: var(--oab-accent-dark); color: #fff; overflow: hidden; }
+#oab-mortgage-simulator-v1 .oab-cta__number { position: absolute; right: -10px; top: -35px; color: rgb(255 255 255 / .045); font-size: 145px; font-weight: 900; line-height: 1; writing-mode: vertical-rl; }
+#oab-mortgage-simulator-v1 .oab-cta__content { position: relative; z-index: 1; }
+#oab-mortgage-simulator-v1 .oab-cta h3 { margin: 0 0 24px; font-size: clamp(29px, 7.5vw, 48px); line-height: 1.3; letter-spacing: -.045em; }
+#oab-mortgage-simulator-v1 .oab-cta__content > p { color: #d2e2df; font-size: 13px; }
+#oab-mortgage-simulator-v1 .oab-cta .oab-button { margin-top: 18px; }
+#oab-mortgage-simulator-v1 .oab-zep { display: grid; gap: 4px; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .25); }
+#oab-mortgage-simulator-v1 .oab-zep b { font-size: 12px; }
+#oab-mortgage-simulator-v1 .oab-zep span { color: #bbcfcc; font-size: 10px; }
+#oab-mortgage-simulator-v1 .oab-disclaimer { padding: 30px 0 0; color: var(--oab-muted); }
+#oab-mortgage-simulator-v1 .oab-disclaimer h3 { margin: 0 0 12px; color: var(--oab-ink); font-size: 13px; }
+#oab-mortgage-simulator-v1 .oab-disclaimer p { margin: 8px 0; font-size: 10px; }
+#oab-mortgage-simulator-v1 .oab-footer { padding: 28px 0; background: #182226; color: #b7c2c1; }
+#oab-mortgage-simulator-v1 .oab-footer .oab-shell { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+#oab-mortgage-simulator-v1 .oab-footer span { color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+#oab-mortgage-simulator-v1 .oab-footer p { margin: 0; font-size: 9px; text-align: right; }
+
+#oab-mortgage-simulator-v1.js-ready [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s cubic-bezier(.22,.8,.32,1); }
+#oab-mortgage-simulator-v1.js-ready [data-reveal].is-revealed { opacity: 1; transform: none; }
+#oab-mortgage-simulator-v1.js-ready .oab-chart .oab-series { stroke-dasharray: var(--path-length, 1800); stroke-dashoffset: var(--path-length, 1800); transition: stroke-dashoffset 1.1s cubic-bezier(.22,.8,.32,1); }
+#oab-mortgage-simulator-v1.js-ready .oab-chart.is-drawn .oab-series { stroke-dashoffset: 0; }
+
+@media (min-width: 760px) {
+  #oab-mortgage-simulator-v1 .oab-shell { width: min(1160px, calc(100% - 72px)); }
+  #oab-mortgage-simulator-v1 .oab-hero__inner { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, .7fr); gap: 70px; align-items: end; padding: 92px 0 66px; }
+  #oab-mortgage-simulator-v1 .oab-hero__note { margin: 0; }
+  #oab-mortgage-simulator-v1 .oab-step { min-height: 76px; font-size: 13px; }
+  #oab-mortgage-simulator-v1 .oab-workspace { padding: 84px 0 120px; }
+  #oab-mortgage-simulator-v1 .oab-section-head { display: grid; grid-template-columns: 1.15fr .75fr; gap: 80px; align-items: end; }
+  #oab-mortgage-simulator-v1 .oab-section-head > p { margin: 0; }
+  #oab-mortgage-simulator-v1 .oab-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+  #oab-mortgage-simulator-v1 .oab-field--hero,
+  #oab-mortgage-simulator-v1 .oab-field--span { grid-column: span 2; }
+  #oab-mortgage-simulator-v1 .oab-advanced__body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #oab-mortgage-simulator-v1 .oab-panel-actions { flex-direction: row; justify-content: space-between; align-items: center; }
+  #oab-mortgage-simulator-v1 .oab-panel-actions .oab-button { min-width: 260px; }
+  #oab-mortgage-simulator-v1 .oab-scenario-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #oab-mortgage-simulator-v1 .oab-rate-row { grid-template-columns: 1fr 1fr auto; }
+  #oab-mortgage-simulator-v1 .oab-rate-actions { grid-column: auto; }
+  #oab-mortgage-simulator-v1 .oab-scenario-footer { flex-direction: row; justify-content: space-between; align-items: center; }
+  #oab-mortgage-simulator-v1 .oab-conclusion { padding: 48px; }
+  #oab-mortgage-simulator-v1 .oab-conclusion h3 { font-size: 34px; }
+  #oab-mortgage-simulator-v1 #oab-conclusion-copy { grid-template-columns: repeat(2, 1fr); }
+  #oab-mortgage-simulator-v1 .oab-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  #oab-mortgage-simulator-v1 .oab-result-section { padding-top: 100px; }
+  #oab-mortgage-simulator-v1 .oab-result-heading { grid-template-columns: 56px 1fr; }
+  #oab-mortgage-simulator-v1 .oab-quick__body { display: grid; grid-template-columns: minmax(180px, .7fr) 1.5fr; gap: 22px; align-items: end; }
+  #oab-mortgage-simulator-v1 .oab-quick__buttons { grid-template-columns: repeat(3, 1fr); margin: 0; }
+  #oab-mortgage-simulator-v1 #oab-quick-message { grid-column: span 2; }
+  #oab-mortgage-simulator-v1 .oab-term-comparison { grid-template-columns: repeat(3, 1fr); }
+  #oab-mortgage-simulator-v1 .oab-household-grid { grid-template-columns: repeat(3, 1fr); }
+  #oab-mortgage-simulator-v1 .oab-result-tools { grid-template-columns: repeat(3, auto); justify-content: start; }
+  #oab-mortgage-simulator-v1 #oab-tool-status { grid-column: span 3; text-align: left; }
+  #oab-mortgage-simulator-v1 .oab-questions { padding: 64px; }
+  #oab-mortgage-simulator-v1 .oab-questions ul { grid-template-columns: repeat(2, 1fr); column-gap: 50px; }
+  #oab-mortgage-simulator-v1 .oab-cta { padding: 78px; }
+  #oab-mortgage-simulator-v1 .oab-cta__content { max-width: 740px; }
+}
+
+@media (min-width: 1040px) {
+  #oab-mortgage-simulator-v1 .oab-form-grid { grid-template-columns: 1.1fr 1.1fr .8fr .8fr; }
+  #oab-mortgage-simulator-v1 .oab-field--hero { grid-column: span 2; }
+  #oab-mortgage-simulator-v1 .oab-field--span { grid-column: span 2; }
+  #oab-mortgage-simulator-v1 .oab-advanced__body { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #oab-mortgage-simulator-v1 .oab-summary-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media print {
+  #oab-mortgage-simulator-v1 { background: #fff; color: #111; }
+  #oab-mortgage-simulator-v1 .oab-hero { color: #111; background: #fff; border-bottom: 2px solid #111; }
+  #oab-mortgage-simulator-v1 .oab-hero__grain,
+  #oab-mortgage-simulator-v1 .oab-hero::before,
+  #oab-mortgage-simulator-v1 .oab-steps,
+  #oab-mortgage-simulator-v1 [data-step-panel="1"],
+  #oab-mortgage-simulator-v1 [data-step-panel="2"],
+  #oab-mortgage-simulator-v1 .oab-quick,
+  #oab-mortgage-simulator-v1 .oab-result-tools,
+  #oab-mortgage-simulator-v1 .oab-questions,
+  #oab-mortgage-simulator-v1 .oab-cta,
+  #oab-mortgage-simulator-v1 .oab-footer { display: none !important; }
+  #oab-mortgage-simulator-v1 [data-step-panel="3"] { display: block !important; }
+  #oab-mortgage-simulator-v1 .oab-workspace { padding: 20px 0; }
+  #oab-mortgage-simulator-v1 .oab-result-section { break-inside: avoid; padding-top: 35px; }
+  #oab-mortgage-simulator-v1 .oab-chart-scroll { overflow: visible; }
+  #oab-mortgage-simulator-v1 .oab-chart { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #oab-mortgage-simulator-v1 *,
+  #oab-mortgage-simulator-v1 *::before,
+  #oab-mortgage-simulator-v1 *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  #oab-mortgage-simulator-v1.js-ready [data-reveal] { opacity: 1; transform: none; }
+  #oab-mortgage-simulator-v1.js-ready .oab-chart .oab-series { stroke-dashoffset: 0; }
+}
+
+</style>
+<main id="oab-mortgage-simulator-v1" class="oab-sim">
+    <header class="oab-hero">
+      <div class="oab-hero__grain" aria-hidden="true"></div>
+      <div class="oab-shell oab-hero__inner">
+        <div class="oab-hero__copy">
+          <p class="oab-kicker">OKIAI BUILD / LOAN SCENARIO LAB</p>
+          <h1>未来を当てるのではなく、<br><span>変化に備える。</span></h1>
+          <p class="oab-hero__lead">金利が動いたとき、毎月の返済と残るローンはどう変わるのか。複数の「もしも」を並べて、自分たちが納得できる条件を探すシミュレーターです。</p>
+        </div>
+        <aside class="oab-hero__note" aria-label="シミュレーションについて">
+          <span class="oab-note-index">01 / PURPOSE</span>
+          <p><strong>将来の金利を予測・保証するものではありません。</strong>入力したシナリオを比較するための試算です。</p>
+        </aside>
+      </div>
+      <div class="oab-shell oab-steps" aria-label="入力ステップ">
+        <button type="button" class="oab-step is-active" data-go-step="1" aria-current="step"><span>01</span>借入条件</button>
+        <button type="button" class="oab-step" data-go-step="2"><span>02</span>金利シナリオ</button>
+        <button type="button" class="oab-step" data-go-step="3"><span>03</span>比較結果</button>
+      </div>
+    </header>
+
+    <noscript><div class="oab-shell oab-noscript">このシミュレーターの計算にはJavaScriptが必要です。ブラウザの設定を有効にして再読み込みしてください。</div></noscript>
+
+    <section class="oab-workspace" aria-label="住宅ローン条件入力">
+      <div class="oab-shell">
+        <section class="oab-panel is-active" id="oab-step-1" data-step-panel="1">
+          <div class="oab-section-head" data-reveal>
+            <div><p class="oab-section-no">STEP 01</p><h2>まず、借り方を決める</h2></div>
+            <p>最初は3項目だけ。必要に応じて家計条件も加えられます。</p>
+          </div>
+
+          <div class="oab-form-grid" data-reveal>
+            <div class="oab-field oab-field--hero">
+              <label for="oab-loan-amount">借入額</label>
+              <div class="oab-input-unit oab-input-unit--large">
+                <input id="oab-loan-amount" name="loanAmount" type="text" inputmode="numeric" value="5,500" autocomplete="off" aria-describedby="oab-loan-help">
+                <span>万円</span>
+              </div>
+              <small id="oab-loan-help">100万円〜10億円の範囲で入力できます</small>
+            </div>
+
+            <fieldset class="oab-field oab-field--span">
+              <legend>返済期間</legend>
+              <div class="oab-segmented" data-term-buttons>
+                <button type="button" data-term="35">35年</button>
+                <button type="button" data-term="40">40年</button>
+                <button type="button" data-term="45">45年</button>
+                <button type="button" class="is-selected" data-term="50">50年</button>
+              </div>
+              <label class="oab-inline-field" for="oab-custom-term"><span>任意の年数</span><input id="oab-custom-term" type="number" min="1" max="60" inputmode="numeric" placeholder="例 38"><b>年</b></label>
+            </fieldset>
+
+            <div class="oab-field">
+              <label for="oab-start-month">借入開始年月</label>
+              <input id="oab-start-month" type="month" value="2026-08">
+            </div>
+
+            <div class="oab-field">
+              <label for="oab-payment-method">返済方法</label>
+              <select id="oab-payment-method">
+                <option value="equal_payment">元利均等返済</option>
+                <option value="equal_principal" disabled>元金均等返済（今後対応）</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="oab-advanced" data-reveal>
+            <summary><span><b>詳細設定</b><small>年齢・年収・手取り・退職年齢</small></span><i aria-hidden="true"></i></summary>
+            <div class="oab-advanced__body">
+              <label class="oab-field"><span>現在年齢</span><span class="oab-input-unit"><input id="oab-current-age" type="number" min="18" max="80" inputmode="numeric" placeholder="35"><b>歳</b></span></label>
+              <label class="oab-field"><span>世帯年収</span><span class="oab-input-unit"><input id="oab-annual-income" type="text" inputmode="numeric" placeholder="例 700"><b>万円</b></span></label>
+              <label class="oab-field"><span>毎月の手取り</span><span class="oab-input-unit"><input id="oab-net-income" type="text" inputmode="numeric" placeholder="例 55"><b>万円</b></span></label>
+              <label class="oab-field"><span>ボーナス返済</span><span class="oab-input-unit"><input id="oab-bonus-payment" type="text" inputmode="numeric" value="0"><b>万円／年</b></span><small>MVPの計算には含めません</small></label>
+              <label class="oab-field"><span>退職予定年齢</span><span class="oab-input-unit"><input id="oab-retirement-age" type="number" min="40" max="85" inputmode="numeric" placeholder="65"><b>歳</b></span></label>
+            </div>
+          </details>
+
+          <div class="oab-panel-actions" data-reveal>
+            <p>入力内容は送信されず、このブラウザ内だけで計算されます。</p>
+            <button type="button" class="oab-button oab-button--primary" data-next-step="2">金利シナリオを作る <span>→</span></button>
+          </div>
+        </section>
+
+        <section class="oab-panel" id="oab-step-2" data-step-panel="2" hidden>
+          <div class="oab-section-head" data-reveal>
+            <div><p class="oab-section-no">STEP 02</p><h2>未来の「もしも」を並べる</h2></div>
+            <p>金利の動き方は最大4つまで比較できます。ここでの数値は予測ではなく、比較のための例です。</p>
+          </div>
+
+          <div class="oab-scenario-intro" data-reveal>
+            <p><b>見方</b> 「6年目から1.50%」は、5年間返済した後の残高と残期間を使い、月返済額を再計算します。</p>
+            <span>計算方式：金利変更時に即時再計算</span>
+          </div>
+
+          <div id="oab-scenario-list" class="oab-scenario-list" aria-live="polite"></div>
+
+          <div class="oab-scenario-footer" data-reveal>
+            <button type="button" class="oab-button oab-button--ghost" id="oab-add-scenario">＋ 比較シナリオを追加</button>
+            <span id="oab-scenario-count">2 / 4 シナリオ</span>
+          </div>
+
+          <div class="oab-panel-actions" data-reveal>
+            <button type="button" class="oab-button oab-button--text" data-next-step="1">← 借入条件に戻る</button>
+            <button type="button" class="oab-button oab-button--primary" id="oab-run-simulation">この条件を比較する <span>→</span></button>
+          </div>
+        </section>
+
+        <section class="oab-panel oab-results" id="oab-step-3" data-step-panel="3" hidden>
+          <div class="oab-results__masthead" data-reveal>
+            <p class="oab-section-no">STEP 03 / RESULTS</p>
+            <h2>比べると、見えてくること。</h2>
+            <p id="oab-result-context">借入条件をもとに月単位で計算しました。</p>
+          </div>
+
+          <section class="oab-conclusion" aria-labelledby="oab-conclusion-title" data-reveal>
+            <p>PLAIN-LANGUAGE SUMMARY</p>
+            <h3 id="oab-conclusion-title">つまり、この比較では</h3>
+            <div id="oab-conclusion-copy"></div>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-summary-title" data-reveal>
+            <div class="oab-result-heading"><span>01</span><div><h3 id="oab-summary-title">主要な数字</h3><p>まず、返済負担とローンの残り方を確認します。</p></div></div>
+            <div id="oab-summary-grid" class="oab-summary-grid"></div>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-payment-chart-title" data-reveal>
+            <div class="oab-result-heading"><span>02</span><div><h3 id="oab-payment-chart-title">月返済額の推移</h3><p>返済額がいつ、どれくらい変わるか。</p></div></div>
+            <div class="oab-chart-card">
+              <div id="oab-payment-legend" class="oab-chart-legend"></div>
+              <div class="oab-chart-scroll"><svg id="oab-payment-chart" class="oab-chart" role="img" aria-labelledby="oab-payment-chart-title"></svg></div>
+              <details class="oab-data-table"><summary>グラフの数値表を見る</summary><div class="oab-table-scroll"><table id="oab-payment-chart-table"></table></div></details>
+            </div>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-balance-chart-title" data-reveal>
+            <div class="oab-result-heading"><span>03</span><div><h3 id="oab-balance-chart-title">住宅ローン残高の推移</h3><p>元金がどの速度で減っていくか。</p></div></div>
+            <div class="oab-chart-card">
+              <div id="oab-balance-legend" class="oab-chart-legend"></div>
+              <div class="oab-chart-scroll"><svg id="oab-balance-chart" class="oab-chart" role="img" aria-labelledby="oab-balance-chart-title"></svg></div>
+              <details class="oab-data-table"><summary>グラフの数値表を見る</summary><div class="oab-table-scroll"><table id="oab-balance-chart-table"></table></div></details>
+            </div>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-comparison-title" data-reveal>
+            <div class="oab-result-heading"><span>04</span><div><h3 id="oab-comparison-title">シナリオ比較表</h3><p>同じ条件を、計算根拠まで横並びで確認できます。</p></div></div>
+            <div class="oab-table-scroll oab-comparison-wrap"><table id="oab-comparison-table" class="oab-comparison-table"></table></div>
+          </section>
+
+          <section class="oab-result-section oab-quick" aria-labelledby="oab-quick-title" data-reveal>
+            <div class="oab-result-heading"><span>05</span><div><h3 id="oab-quick-title">もう一つの「もしも」</h3><p>元の条件を残したまま、金利を上乗せした比較コピーを作ります。</p></div></div>
+            <div class="oab-quick__body">
+              <label for="oab-quick-base">コピー元 <select id="oab-quick-base"></select></label>
+              <div class="oab-quick__buttons">
+                <button type="button" data-rate-bump="0.5">金利 ＋0.5%</button>
+                <button type="button" data-rate-bump="1">金利 ＋1.0%</button>
+                <button type="button" data-rate-bump="2">金利 ＋2.0%</button>
+              </div>
+              <p id="oab-quick-message" role="status"></p>
+            </div>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-term-title" data-reveal>
+            <div class="oab-result-heading"><span>06</span><div><h3 id="oab-term-title">35年・40年・50年では</h3><p>同じ借入額と先頭シナリオで、返済期間だけを変えた比較です。</p></div></div>
+            <div class="oab-term-switch" aria-label="返済期間の比較表示">
+              <button type="button" data-result-term="35">35年</button>
+              <button type="button" data-result-term="40">40年</button>
+              <button type="button" data-result-term="50" class="is-selected">50年</button>
+            </div>
+            <div id="oab-term-comparison" class="oab-term-comparison"></div>
+            <p class="oab-fact-note">返済期間を長くすると月々の負担は下がりますが、元金の減少速度は遅くなります。</p>
+          </section>
+
+          <section id="oab-household-section" class="oab-result-section" aria-labelledby="oab-household-title" data-reveal hidden>
+            <div class="oab-result-heading"><span>07</span><div><h3 id="oab-household-title">家計との重なり</h3><p>入力された家計条件と、返済のピークを並べます。</p></div></div>
+            <div id="oab-household-grid" class="oab-household-grid"></div>
+            <p id="oab-household-note" class="oab-fact-note"></p>
+          </section>
+
+          <section class="oab-result-section" aria-labelledby="oab-detail-title" data-reveal>
+            <div class="oab-result-heading"><span>08</span><div><h3 id="oab-detail-title">詳しい計算</h3><p>元金・利息・金利変更点をシナリオごとに確認できます。</p></div></div>
+            <div id="oab-detail-list" class="oab-detail-list"></div>
+          </section>
+
+          <div class="oab-result-tools" data-reveal>
+            <button type="button" class="oab-button oab-button--ghost" id="oab-copy-conditions">条件をコピー</button>
+            <button type="button" class="oab-button oab-button--ghost" id="oab-print-result">結果を印刷・PDF保存</button>
+            <button type="button" class="oab-button oab-button--text" data-next-step="2">条件を変更する</button>
+            <p id="oab-tool-status" role="status"></p>
+          </div>
+
+          <section class="oab-questions" data-reveal>
+            <p class="oab-kicker">BEFORE YOU DECIDE</p>
+            <h3>こんな疑問が、<br>まだ残っていませんか？</h3>
+            <ul>
+              <li>自分は35年・40年・50年のどれが合っている？</li>
+              <li>5年後に金利が2％、3％になったら？</li>
+              <li>ZEH専用住宅ローンを使った場合は？</li>
+              <li>土地から買う場合でもこの借入額で大丈夫？</li>
+              <li>退職時にいくら住宅ローンが残る？</li>
+            </ul>
+          </section>
+
+          <section class="oab-cta" data-reveal>
+            <div class="oab-cta__number" aria-hidden="true">相談</div>
+            <div class="oab-cta__content">
+              <p class="oab-kicker">PERSONAL PLANNING SESSION</p>
+              <h3>この条件を使って、<br>実際の資金計画を相談できます</h3>
+              <p>シミュレーションはあくまで仮定です。実際の住宅ローンでは、金融機関の商品条件、住宅性能、土地の有無、自己資金、年齢、団信などによって結果が変わります。</p>
+              <p>沖愛ビルドでは、今回入力した条件をもとに、複数の金利シナリオを比較しながら資金計画をご相談いただけます。</p>
+              <a class="oab-button oab-button--light" href="https://www.ie-miru.jp/cms/yoyaku/aokijukoh/events/22790?dgm_bcn_cdc=67IAmu4D9uuhYmO5pAR4sBTcZYIDUDExQt1GwyRE" target="_blank" rel="noopener noreferrer">この条件で相談を予約する <span>↗</span></a>
+              <div class="oab-zep"><b>沖愛ビルドはZEP Ryukyu加盟事業者です</b><span>ZEH専用住宅ローンは、実際の適用条件の確認が必要です。</span></div>
+            </div>
+          </section>
+
+          <aside class="oab-disclaimer" data-reveal>
+            <h3>シミュレーションについて</h3>
+            <p>本シミュレーションは住宅ローンの返済計画を検討するための参考情報です。将来の金利を予測・保証するものではありません。</p>
+            <p>実際の返済額、金利、審査条件、返済方法、5年ルール・125％ルール、団体信用生命保険、手数料その他の条件は金融機関・商品・申込者によって異なります。実際の住宅ローン契約については金融機関の商品説明をご確認ください。</p>
+          </aside>
+        </section>
+      </div>
+    </section>
+
+    <footer class="oab-footer"><div class="oab-shell"><span>OKIAI BUILD</span><p>金利上昇予測型返済シミュレーション</p></div></footer>
+  </main>
+<script>
+/* 沖愛ビルド 金利シミュレーター v1.0 */
+(function (globalScope) {
+  'use strict';
+
+  const presetData = Object.freeze({
+    rising: {
+      label: '金利上昇ケース',
+      description: '段階的に金利が上がる場合の比較例',
+      steps: [
+        { startYear: 1, rate: 0.5 },
+        { startYear: 6, rate: 1.5 },
+        { startYear: 11, rate: 3.0 },
+        { startYear: 16, rate: 4.2 }
+      ]
+    },
+    fixed: {
+      label: '全期間固定ケース',
+      description: '返済期間を通して金利が変わらない比較例',
+      steps: [{ startYear: 1, rate: 3.8 }]
+    },
+    gradual: {
+      label: '緩やかな上昇ケース',
+      description: '金利がゆるやかに上がる場合の比較例',
+      steps: [
+        { startYear: 1, rate: 1.0 },
+        { startYear: 6, rate: 1.5 },
+        { startYear: 11, rate: 2.0 }
+      ]
+    },
+    zeh: {
+      label: 'ZEH専用ローンから考える',
+      description: '当初5年の例示条件から、6年目以降を比較',
+      steps: [
+        { startYear: 1, rate: 0.5 },
+        { startYear: 6, rate: 2.0 }
+      ],
+      notes: '実際の適用条件・金利は金融機関の商品説明をご確認ください。'
+    },
+    custom: {
+      label: '自分で設定',
+      description: 'すべての金利ステップを自分で入力',
+      steps: [{ startYear: 1, rate: 1.0 }]
+    }
+  });
+
+  const bankProfiles = Object.freeze([]);
+
+  globalScope.OABPresetData = { presetData, bankProfiles };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { presetData, bankProfiles };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+(function (globalScope) {
+  'use strict';
+
+  const PAYMENT_RULES = Object.freeze({
+    IMMEDIATE: 'immediate',
+    FIVE_YEAR: 'five_year_rule',
+    FIVE_YEAR_125: 'five_year_125_rule',
+    CUSTOM_BANK: 'custom_bank_rule'
+  });
+
+  function clamp(value, min, max) {
+    return Math.min(Math.max(Number(value) || 0, min), max);
+  }
+
+  function paymentFor(principal, annualRate, remainingMonths) {
+    if (remainingMonths <= 0 || principal <= 0) return 0;
+    const monthlyRate = Math.max(0, annualRate) / 100 / 12;
+    if (monthlyRate === 0) return principal / remainingMonths;
+    const factor = Math.pow(1 + monthlyRate, remainingMonths);
+    return principal * monthlyRate * factor / (factor - 1);
+  }
+
+  function normalizeSteps(steps, termYears) {
+    const normalized = (Array.isArray(steps) ? steps : [])
+      .map((step) => ({
+        startYear: Math.round(clamp(step.startYear, 1, termYears)),
+        rate: clamp(step.rate, 0, 20)
+      }))
+      .sort((a, b) => a.startYear - b.startYear)
+      .filter((step, index, list) => index === 0 || step.startYear !== list[index - 1].startYear);
+
+    if (!normalized.length || normalized[0].startYear !== 1) {
+      normalized.unshift({ startYear: 1, rate: normalized[0]?.rate || 0 });
+    }
+    return normalized;
+  }
+
+  function getRateForMonth(steps, monthNumber) {
+    const yearNumber = Math.floor((monthNumber - 1) / 12) + 1;
+    let rate = steps[0].rate;
+    for (const step of steps) {
+      if (step.startYear <= yearNumber) rate = step.rate;
+      else break;
+    }
+    return rate;
+  }
+
+  function calculateScenario(options) {
+    const principal = clamp(options.principal, 1, 1_000_000_000);
+    const termYears = Math.round(clamp(options.termYears, 1, 60));
+    const totalMonths = termYears * 12;
+    const steps = normalizeSteps(options.steps, termYears);
+    const paymentRule = options.paymentRecalculationRule || PAYMENT_RULES.IMMEDIATE;
+
+    let balance = principal;
+    let cumulativeInterest = 0;
+    let cumulativePayment = 0;
+    let currentPayment = 0;
+    let previousRate = null;
+    const monthly = [];
+
+    for (let month = 1; month <= totalMonths && balance > 0.005; month += 1) {
+      const annualRate = getRateForMonth(steps, month);
+      const remainingMonths = totalMonths - month + 1;
+      const rateChanged = previousRate === null || Math.abs(annualRate - previousRate) > 1e-10;
+
+      if (rateChanged || month === 1) {
+        currentPayment = paymentFor(balance, annualRate, remainingMonths);
+      }
+
+      const monthlyRate = annualRate / 100 / 12;
+      const interest = balance * monthlyRate;
+      const principalPaid = Math.min(balance, Math.max(0, currentPayment - interest));
+      const actualPayment = principalPaid + interest;
+      balance = Math.max(0, balance - principalPaid);
+      cumulativeInterest += interest;
+      cumulativePayment += actualPayment;
+
+      monthly.push({
+        month,
+        year: month / 12,
+        annualRate,
+        payment: actualPayment,
+        principalPaid,
+        interest,
+        balance,
+        cumulativeInterest,
+        cumulativePayment,
+        rateChanged
+      });
+      previousRate = annualRate;
+    }
+
+    const pointAtMonth = (month) => monthly[Math.min(Math.max(month, 1), monthly.length) - 1] || null;
+    const paymentAfterYears = (years) => {
+      const startMonth = years * 12 + 1;
+      return pointAtMonth(Math.min(startMonth, monthly.length))?.payment || 0;
+    };
+    const balanceAfterYears = (years) => pointAtMonth(years * 12)?.balance || 0;
+
+    const maxPayment = monthly.reduce((maximum, row) => Math.max(maximum, row.payment), 0);
+    const rateChangeMonths = monthly.filter((row) => row.rateChanged && row.month > 1).map((row) => row.month);
+
+    return {
+      principal,
+      termYears,
+      steps,
+      paymentRule,
+      monthly,
+      rateChangeMonths,
+      firstPayment: monthly[0]?.payment || 0,
+      paymentAfter5Years: paymentAfterYears(5),
+      paymentAfter10Years: paymentAfterYears(10),
+      maxPayment,
+      balanceAfter5Years: balanceAfterYears(5),
+      balanceAfter10Years: balanceAfterYears(10),
+      balanceAfter15Years: balanceAfterYears(15),
+      balanceAfter20Years: balanceAfterYears(20),
+      totalInterest: cumulativeInterest,
+      totalPayment: cumulativePayment
+    };
+  }
+
+  function snapshotAtYear(result, year) {
+    if (!result.monthly.length) return null;
+    const monthIndex = Math.min(Math.max(Math.round(year * 12), 1), result.monthly.length) - 1;
+    return result.monthly[monthIndex];
+  }
+
+  function createTermComparison(options, terms) {
+    return terms.map((termYears) => calculateScenario({ ...options, termYears }));
+  }
+
+  const api = {
+    PAYMENT_RULES,
+    paymentFor,
+    normalizeSteps,
+    getRateForMonth,
+    calculateScenario,
+    snapshotAtYear,
+    createTermComparison
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  globalScope.OABMortgageCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+(function () {
+  'use strict';
+
+  const root = document.getElementById('oab-mortgage-simulator-v1');
+  if (!root || !window.OABMortgageCore || !window.OABPresetData) return;
+
+  const Core = window.OABMortgageCore;
+  const presets = window.OABPresetData.presetData;
+  const colors = ['#14756d', '#5f63a8', '#b06b3d', '#76644f'];
+  const letters = ['A', 'B', 'C', 'D'];
+  let nextScenarioId = 3;
+  let selectedTerm = 50;
+  let latestResults = [];
+
+  const cloneSteps = (steps) => steps.map((step) => ({ ...step }));
+  const state = {
+    scenarios: [
+      { id: 1, label: '金利上昇ケース', presetKey: 'rising', steps: cloneSteps(presets.rising.steps) },
+      { id: 2, label: '全期間固定ケース', presetKey: 'fixed', steps: cloneSteps(presets.fixed.steps) }
+    ]
+  };
+
+  const $ = (selector, scope = root) => scope.querySelector(selector);
+  const $$ = (selector, scope = root) => Array.from(scope.querySelectorAll(selector));
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+  const numberValue = (value) => Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+  const yen = (value) => `${Math.round(value).toLocaleString('ja-JP')}円`;
+  const man = (value, digits = 0) => `${(value / 10000).toLocaleString('ja-JP', { minimumFractionDigits: digits, maximumFractionDigits: digits })}万円`;
+  const monthlyMan = (value) => `${(value / 10000).toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}万円`;
+  const percent = (value, digits = 1) => `${Number(value).toFixed(digits)}%`;
+  const signedMan = (value) => `${value >= 0 ? '＋' : '−'}${man(Math.abs(value), 1)}`;
+  const scenarioColor = (index) => colors[index % colors.length];
+
+  function formatInputNumber(input) {
+    const parsed = numberValue(input.value);
+    input.value = parsed ? Math.round(parsed).toLocaleString('ja-JP') : '';
+  }
+
+  function getLoanOptions() {
+    const amountInMan = Math.min(Math.max(numberValue($('#oab-loan-amount').value), 100), 100000);
+    const customTerm = numberValue($('#oab-custom-term').value);
+    const termYears = customTerm ? Math.min(Math.max(Math.round(customTerm), 1), 60) : selectedTerm;
+    return {
+      principal: amountInMan * 10000,
+      termYears,
+      startMonth: $('#oab-start-month').value,
+      currentAge: numberValue($('#oab-current-age').value) || null,
+      annualIncome: numberValue($('#oab-annual-income').value) * 10000 || null,
+      netIncome: numberValue($('#oab-net-income').value) * 10000 || null,
+      retirementAge: numberValue($('#oab-retirement-age').value) || null,
+      paymentRecalculationRule: Core.PAYMENT_RULES.IMMEDIATE
+    };
+  }
+
+  function revealVisible() {
+    $$('[data-reveal]').forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.08) element.classList.add('is-revealed');
+    });
+  }
+
+  function setupReveal() {
+    root.classList.add('js-ready');
+    if (!('IntersectionObserver' in window)) {
+      $$('[data-reveal]').forEach((element) => element.classList.add('is-revealed'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    $$('[data-reveal]').forEach((element) => observer.observe(element));
+    revealVisible();
+  }
+
+  function goToStep(step, shouldScroll = true) {
+    if (step === 3) {
+      runSimulation(false);
+      return;
+    }
+    $$('[data-step-panel]').forEach((panel) => {
+      const active = Number(panel.dataset.stepPanel) === step;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+    $$('[data-go-step]').forEach((button) => {
+      const active = Number(button.dataset.goStep) === step;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    if (step === 2) renderScenarios();
+    requestAnimationFrame(revealVisible);
+    if (shouldScroll) root.querySelector('.oab-steps').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function presetOptions(current) {
+    return Object.entries(presets).map(([key, preset]) => `<option value="${key}" ${key === current ? 'selected' : ''}>${escapeHtml(preset.label)}</option>`).join('');
+  }
+
+  function renderRateRow(scenario, step, stepIndex) {
+    const first = stepIndex === 0;
+    return `<div class="oab-rate-row" data-rate-index="${stepIndex}">
+      <label>適用開始
+        <span class="oab-input-unit"><input type="number" min="1" max="${getLoanOptions().termYears}" inputmode="numeric" value="${step.startYear}" data-rate-field="startYear" ${first ? 'readonly' : ''}><b>年目〜</b></span>
+      </label>
+      <label>シナリオ金利
+        <span class="oab-input-unit"><input type="number" min="0" max="20" step="0.001" inputmode="decimal" value="${step.rate}" data-rate-field="rate"><b>%</b></span>
+      </label>
+      <div class="oab-rate-actions" aria-label="金利ステップ操作">
+        ${!first ? `<button type="button" data-rate-up title="一つ上へ" aria-label="一つ上へ">↑</button><button type="button" data-rate-delete title="削除" aria-label="この金利変化を削除">×</button>` : '<span aria-hidden="true"></span>'}
+      </div>
+    </div>`;
+  }
+
+  function renderScenarios() {
+    const list = $('#oab-scenario-list');
+    list.innerHTML = state.scenarios.map((scenario, index) => {
+      const preset = presets[scenario.presetKey] || presets.custom;
+      return `<article class="oab-scenario-card" data-scenario-id="${scenario.id}" style="--scenario-color:${scenarioColor(index)}">
+        <header class="oab-scenario-card__head">
+          <div class="oab-scenario-label"><span class="oab-scenario-badge">${letters[index]}</span><input type="text" value="${escapeHtml(scenario.label)}" aria-label="シナリオ${letters[index]}の名前" data-scenario-name></div>
+          ${state.scenarios.length > 2 ? `<button type="button" class="oab-icon-button" data-delete-scenario aria-label="シナリオ${letters[index]}を削除">×</button>` : ''}
+        </header>
+        <div class="oab-scenario-card__body">
+          <label class="oab-preset-label">比較例を選ぶ<select data-preset-select>${presetOptions(scenario.presetKey)}</select></label>
+          <div class="oab-rate-list">${scenario.steps.map((step, stepIndex) => renderRateRow(scenario, step, stepIndex)).join('')}</div>
+          <button type="button" class="oab-rate-add" data-add-rate>＋ 金利変化を追加</button>
+          <p class="oab-preset-note">※表示金利は比較用のシナリオ例であり、現在の商品金利や将来予測ではありません。${preset.notes ? ` ${escapeHtml(preset.notes)}` : ''}</p>
+        </div>
+      </article>`;
+    }).join('');
+    $('#oab-scenario-count').textContent = `${state.scenarios.length} / 4 シナリオ`;
+    $('#oab-add-scenario').disabled = state.scenarios.length >= 4;
+  }
+
+  function scenarioFromTarget(target) {
+    const card = target.closest('[data-scenario-id]');
+    if (!card) return null;
+    return state.scenarios.find((scenario) => scenario.id === Number(card.dataset.scenarioId));
+  }
+
+  function handleScenarioInput(event) {
+    const target = event.target;
+    const scenario = scenarioFromTarget(target);
+    if (!scenario) return;
+    if (target.matches('[data-scenario-name]')) scenario.label = target.value.trim() || '名称未設定';
+    if (target.matches('[data-rate-field]')) {
+      const row = target.closest('[data-rate-index]');
+      const step = scenario.steps[Number(row.dataset.rateIndex)];
+      if (target.dataset.rateField === 'startYear') step.startYear = Math.max(1, Math.round(numberValue(target.value)));
+      if (target.dataset.rateField === 'rate') step.rate = Math.max(0, numberValue(target.value));
+      scenario.presetKey = 'custom';
+    }
+    if (target.matches('[data-preset-select]')) {
+      scenario.presetKey = target.value;
+      scenario.label = presets[target.value].label;
+      scenario.steps = cloneSteps(presets[target.value].steps);
+      renderScenarios();
+    }
+  }
+
+  function handleScenarioClick(event) {
+    const target = event.target.closest('button');
+    if (!target) return;
+    const scenario = scenarioFromTarget(target);
+    if (!scenario) return;
+    const row = target.closest('[data-rate-index]');
+    const rowIndex = row ? Number(row.dataset.rateIndex) : -1;
+    if (target.matches('[data-delete-scenario]')) {
+      state.scenarios = state.scenarios.filter((item) => item.id !== scenario.id);
+      renderScenarios();
+    } else if (target.matches('[data-add-rate]')) {
+      const term = getLoanOptions().termYears;
+      const last = scenario.steps[scenario.steps.length - 1];
+      const nextYear = Math.min(term, last.startYear + 5);
+      if (nextYear <= last.startYear) return;
+      scenario.steps.push({ startYear: nextYear, rate: last.rate });
+      scenario.presetKey = 'custom';
+      renderScenarios();
+    } else if (target.matches('[data-rate-delete]') && rowIndex > 0) {
+      scenario.steps.splice(rowIndex, 1);
+      scenario.presetKey = 'custom';
+      renderScenarios();
+    } else if (target.matches('[data-rate-up]') && rowIndex > 1) {
+      const previousYear = scenario.steps[rowIndex - 1].startYear;
+      scenario.steps[rowIndex - 1].startYear = scenario.steps[rowIndex].startYear;
+      scenario.steps[rowIndex].startYear = previousYear;
+      scenario.steps.sort((a, b) => a.startYear - b.startYear);
+      scenario.presetKey = 'custom';
+      renderScenarios();
+    }
+  }
+
+  function validateOptions(options) {
+    if (options.principal < 1_000_000 || options.principal > 1_000_000_000) {
+      alert('借入額は100万円〜10億円の範囲で入力してください。');
+      goToStep(1);
+      return false;
+    }
+    if (options.termYears < 1 || options.termYears > 60) {
+      alert('返済期間は1年〜60年の範囲で入力してください。');
+      goToStep(1);
+      return false;
+    }
+    return true;
+  }
+
+  function calculateAll(options) {
+    return state.scenarios.map((scenario, index) => ({
+      scenario,
+      index,
+      color: scenarioColor(index),
+      label: letters[index],
+      result: Core.calculateScenario({ ...options, steps: scenario.steps })
+    }));
+  }
+
+  function buildConclusion(results) {
+    if (results.length < 2) return '<p>比較シナリオを追加すると、返済額と残高の違いを文章で確認できます。</p>';
+    const first = results[0];
+    const second = results[1];
+    const initialDiff = first.result.firstPayment - second.result.firstPayment;
+    const balanceDiff = first.result.balanceAfter20Years - second.result.balanceAfter20Years;
+    const totalDiff = first.result.totalPayment - second.result.totalPayment;
+    const crossingIndex = first.result.monthly.findIndex((row, index) => row.payment > (second.result.monthly[index]?.payment || Infinity) + 100);
+    const facts = [];
+    if (Math.abs(initialDiff) < 500) {
+      facts.push(`最初の月返済は、${first.label}と${second.label}で大きな差がありません。`);
+    } else {
+      facts.push(`${first.label}の最初の月返済は、${second.label}より月々約${man(Math.abs(initialDiff), 1)}${initialDiff < 0 ? '少なく' : '多く'}なります。`);
+    }
+    if (crossingIndex >= 0) {
+      const year = Math.floor(crossingIndex / 12) + 1;
+      facts.push(`${first.label}は${year}年目ごろから、月返済額が${second.label}を上回る計算です。`);
+    } else {
+      facts.push(`${first.label}の月返済額は、今回の条件では完済まで${second.label}を上回りません。`);
+    }
+    facts.push(`20年後の残債は、${first.label}の方が約${man(Math.abs(balanceDiff))}${balanceDiff >= 0 ? '多く' : '少なく'}残ります。`);
+    facts.push(`完済までの総返済額は、${first.label}の方が約${man(Math.abs(totalDiff))}${totalDiff >= 0 ? '多い' : '少ない'}結果です。`);
+    return facts.map((fact) => `<p>${fact}</p>`).join('');
+  }
+
+  function metricRows(results, valueGetter, formatter) {
+    return results.map((item) => `<li><span><i style="--row-color:${item.color}"></i>${item.label} ${escapeHtml(item.scenario.label)}</span><b>${formatter(valueGetter(item.result))}</b></li>`).join('');
+  }
+
+  function renderSummary(results) {
+    const metrics = [
+      { label: '最初の月返済', note: '返済開始時点', getter: (r) => r.firstPayment, format: monthlyMan },
+      { label: '最大月返済', note: '返済期間中のピーク', getter: (r) => r.maxPayment, format: monthlyMan },
+      { label: '20年後の残債', note: '20年に満たない場合は完済時点', getter: (r) => r.balanceAfter20Years, format: (v) => man(v) },
+      { label: '完済までの総利息', note: '手数料・保険料等を除く', getter: (r) => r.totalInterest, format: (v) => man(v) }
+    ];
+    $('#oab-summary-grid').innerHTML = metrics.map((metric) => `<article class="oab-summary-card" style="--scenario-color:var(--oab-accent)"><div class="oab-summary-card__label"><b>${metric.label}</b></div><ul class="oab-metric-list">${metricRows(results, metric.getter, metric.format)}</ul><small>${metric.note}</small></article>`).join('');
+  }
+
+  function yearlyValue(result, year, type) {
+    if (year === 0) return type === 'balance' ? result.principal : result.firstPayment;
+    const row = result.monthly[Math.min(year * 12, result.monthly.length) - 1];
+    if (!row) return 0;
+    return type === 'balance' ? row.balance : row.payment;
+  }
+
+  function chartTable(results, type, maxYears) {
+    const years = Array.from(new Set([0, 5, 10, 15, 20, 30, 40, 50, maxYears].filter((year) => year <= maxYears))).sort((a, b) => a - b);
+    return `<thead><tr><th>返済年</th>${results.map((item) => `<th>${item.label}</th>`).join('')}</tr></thead><tbody>${years.map((year) => `<tr><th>${year === 0 ? '開始時' : `${year}年`}</th>${results.map((item) => `<td>${type === 'balance' ? man(yearlyValue(item.result, year, type)) : monthlyMan(yearlyValue(item.result, year, type))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  }
+
+  function renderChart(results, type, svgSelector, legendSelector, tableSelector) {
+    const svg = $(svgSelector);
+    const width = 820;
+    const height = 360;
+    const margin = { top: 38, right: 24, bottom: 44, left: 70 };
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+    const maxYears = Math.max(...results.map((item) => item.result.termYears));
+    const xYears = Array.from({ length: maxYears + 1 }, (_, year) => year);
+    const allValues = results.flatMap((item) => xYears.filter((year) => year <= item.result.termYears).map((year) => yearlyValue(item.result, year, type)));
+    const rawMax = Math.max(...allValues, 1);
+    const yMax = rawMax * 1.12;
+    const x = (year) => margin.left + (year / maxYears) * plotWidth;
+    const y = (value) => margin.top + plotHeight - (value / yMax) * plotHeight;
+    const yTicks = Array.from({ length: 5 }, (_, index) => (yMax / 4) * index);
+    const xTickStep = maxYears <= 20 ? 5 : 10;
+    const xTicks = Array.from({ length: Math.floor(maxYears / xTickStep) + 1 }, (_, index) => index * xTickStep);
+    if (xTicks[xTicks.length - 1] !== maxYears) xTicks.push(maxYears);
+
+    let markup = `<title>${type === 'balance' ? '住宅ローン残高' : '月返済額'}の推移</title>`;
+    markup += yTicks.map((tick) => `<line class="oab-grid" x1="${margin.left}" y1="${y(tick)}" x2="${width - margin.right}" y2="${y(tick)}"></line><text class="oab-axis-text" x="${margin.left - 10}" y="${y(tick) + 3}" text-anchor="end">${type === 'balance' ? `${Math.round(tick / 10000)}万` : `${(tick / 10000).toFixed(1)}万`}</text>`).join('');
+    markup += xTicks.map((tick) => `<line class="oab-grid" x1="${x(tick)}" y1="${margin.top}" x2="${x(tick)}" y2="${height - margin.bottom}"></line><text class="oab-axis-text" x="${x(tick)}" y="${height - 17}" text-anchor="middle">${tick}年</text>`).join('');
+
+    if (type === 'payment') {
+      const changes = Array.from(new Set(results.flatMap((item) => item.result.steps.slice(1).map((step) => step.startYear - 1))));
+      markup += changes.map((year) => `<line class="oab-change-line" x1="${x(year)}" y1="${margin.top}" x2="${x(year)}" y2="${height - margin.bottom}"></line><text class="oab-change-label" x="${x(year) + 4}" y="${margin.top + 10}">金利変更</text>`).join('');
+    }
+
+    results.forEach((item) => {
+      const points = xYears.filter((year) => year <= item.result.termYears).map((year) => `${x(year)},${y(yearlyValue(item.result, year, type))}`);
+      markup += `<polyline class="oab-series" points="${points.join(' ')}" stroke="${item.color}" aria-label="シナリオ${item.label}"></polyline>`;
+      [5, 10, 15, 20].filter((year) => year <= item.result.termYears).forEach((year) => {
+        markup += `<circle class="oab-emphasis" cx="${x(year)}" cy="${y(yearlyValue(item.result, year, type))}" r="4" stroke="${item.color}"></circle>`;
+      });
+    });
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.innerHTML = markup;
+    $(legendSelector).innerHTML = results.map((item) => `<span><i style="--legend-color:${item.color}"></i>${item.label} ${escapeHtml(item.scenario.label)}</span>`).join('');
+    $(tableSelector).innerHTML = chartTable(results, type, maxYears);
+    requestAnimationFrame(() => {
+      $$('.oab-series', svg).forEach((path) => path.style.setProperty('--path-length', `${Math.ceil(path.getTotalLength())}`));
+      svg.classList.add('is-drawn');
+    });
+  }
+
+  function renderComparison(results, options) {
+    const ageHeader = options.currentAge ? '<th>完済時年齢</th>' : '';
+    $('#oab-comparison-table').innerHTML = `<thead><tr><th>シナリオ</th><th>初回月返済</th><th>5年後月返済</th><th>10年後月返済</th><th>最大月返済</th><th>5年後残債</th><th>10年後残債</th><th>20年後残債</th><th>総支払利息</th><th>総返済額</th>${ageHeader}</tr></thead><tbody>${results.map((item) => `<tr><th>${item.label} ${escapeHtml(item.scenario.label)}</th><td>${yen(item.result.firstPayment)}</td><td>${yen(item.result.paymentAfter5Years)}</td><td>${yen(item.result.paymentAfter10Years)}</td><td>${yen(item.result.maxPayment)}</td><td>${man(item.result.balanceAfter5Years)}</td><td>${man(item.result.balanceAfter10Years)}</td><td>${man(item.result.balanceAfter20Years)}</td><td>${man(item.result.totalInterest)}</td><td>${man(item.result.totalPayment)}</td>${options.currentAge ? `<td>${options.currentAge + options.termYears}歳</td>` : ''}</tr>`).join('')}</tbody>`;
+  }
+
+  function renderQuick(results) {
+    $('#oab-quick-base').innerHTML = results.map((item) => `<option value="${item.scenario.id}">${item.label} ${escapeHtml(item.scenario.label)}</option>`).join('');
+    $('#oab-quick-message').textContent = state.scenarios.length >= 4 ? '比較できる上限の4シナリオに達しています。' : '';
+    $$('[data-rate-bump]').forEach((button) => { button.disabled = state.scenarios.length >= 4; });
+  }
+
+  function renderTermComparison(options) {
+    const baseScenario = state.scenarios[0];
+    const terms = [35, 40, 50];
+    const results = Core.createTermComparison({ ...options, steps: baseScenario.steps }, terms);
+    const selected = terms.includes(options.termYears) ? options.termYears : 50;
+    $('#oab-term-comparison').innerHTML = results.map((result, index) => `<article class="oab-term-card ${terms[index] === selected ? 'is-selected' : ''}" data-term-card="${terms[index]}"><h4>${terms[index]}年</h4><dl><dt>最初の月返済</dt><dd>${monthlyMan(result.firstPayment)}</dd><dt>総支払利息</dt><dd>${man(result.totalInterest)}</dd><dt>20年後の残債</dt><dd>${man(result.balanceAfter20Years)}</dd></dl></article>`).join('');
+    $$('[data-result-term]').forEach((button) => {
+      const active = Number(button.dataset.resultTerm) === selected;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderHousehold(results, options) {
+    const section = $('#oab-household-section');
+    if (!options.netIncome && !options.annualIncome && !(options.currentAge && options.retirementAge)) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    const peak = Math.max(...results.map((item) => item.result.maxPayment));
+    const peakResult = results.find((item) => item.result.maxPayment === peak) || results[0];
+    const retirementYears = options.currentAge && options.retirementAge ? Math.max(0, options.retirementAge - options.currentAge) : null;
+    const retirementBalance = retirementYears === null ? null : (Core.snapshotAtYear(peakResult.result, retirementYears)?.balance || 0);
+    const firstAnnualPayment = peakResult.result.firstPayment * 12;
+    const cards = [
+      `<article class="oab-household-card"><span>月返済のピーク</span><b>${monthlyMan(peak)}</b></article>`,
+      options.netIncome ? `<article class="oab-household-card"><span>現在の手取り月収に占める割合</span><b>${percent((peak / options.netIncome) * 100)}</b></article>` : '',
+      options.annualIncome ? `<article class="oab-household-card"><span>初年度の年間返済額（${peakResult.label}）</span><b>${man(firstAnnualPayment, 1)}</b></article>` : '',
+      options.annualIncome ? `<article class="oab-household-card"><span>世帯年収に占める初年度返済額</span><b>${percent((firstAnnualPayment / options.annualIncome) * 100)}</b></article>` : '',
+      retirementBalance !== null ? `<article class="oab-household-card"><span>退職時点の残債（${peakResult.label}）</span><b>${man(retirementBalance)}</b></article>` : ''
+    ].filter(Boolean);
+    $('#oab-household-grid').innerHTML = cards.join('');
+    const increase = peak - peakResult.result.firstPayment;
+    $('#oab-household-note').textContent = `${peakResult.label}では、返済期間中の月返済ピークが開始時より約${man(Math.abs(increase), 1)}${increase >= 0 ? '増える' : '下がる'}計算です。これは評価ではなく、入力条件に基づく差額です。`;
+  }
+
+  function detailedTable(item) {
+    const years = Array.from(new Set([1, 5, 10, 15, 20, item.result.termYears].filter((year) => year <= item.result.termYears))).sort((a, b) => a - b);
+    return `<table><thead><tr><th>時点</th><th>適用金利</th><th>月返済</th><th>元金返済</th><th>利息</th><th>残債</th><th>累計利息</th></tr></thead><tbody>${years.map((year) => { const row = Core.snapshotAtYear(item.result, year); return `<tr><th>${year}年</th><td>${row.annualRate.toFixed(3)}%</td><td>${yen(row.payment)}</td><td>${yen(row.principalPaid)}</td><td>${yen(row.interest)}</td><td>${yen(row.balance)}</td><td>${yen(row.cumulativeInterest)}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+
+  function renderDetails(results) {
+    $('#oab-detail-list').innerHTML = results.map((item) => `<details class="oab-detail-item" style="--scenario-color:${item.color}"><summary><b data-label="${item.label}">${escapeHtml(item.scenario.label)}</b><span>詳しい計算を見る</span></summary><div class="oab-detail-body"><p>元利均等返済・月単位計算。金利変更時は、その時点の残債・残期間・新金利から月返済額を再計算しています。</p><div class="oab-table-scroll">${detailedTable(item)}</div><p>実際の変動金利型住宅ローンでは、金融機関・商品によって5年ルールや125％ルール等が適用される場合があります。</p></div></details>`).join('');
+  }
+
+  function updateResultContext(options) {
+    const start = options.startMonth ? options.startMonth.replace('-', '年') + '月開始' : '開始年月未指定';
+    $('#oab-result-context').textContent = `借入額 ${man(options.principal)}・${options.termYears}年・${start}。金利変更時に月返済額を再計算する方式です。`;
+  }
+
+  function runSimulation(shouldScroll = true) {
+    const options = getLoanOptions();
+    if (!validateOptions(options)) return;
+    latestResults = calculateAll(options);
+    $('#oab-conclusion-copy').innerHTML = buildConclusion(latestResults);
+    renderSummary(latestResults);
+    renderChart(latestResults, 'payment', '#oab-payment-chart', '#oab-payment-legend', '#oab-payment-chart-table');
+    renderChart(latestResults, 'balance', '#oab-balance-chart', '#oab-balance-legend', '#oab-balance-chart-table');
+    renderComparison(latestResults, options);
+    renderQuick(latestResults);
+    renderTermComparison(options);
+    renderHousehold(latestResults, options);
+    renderDetails(latestResults);
+    updateResultContext(options);
+
+    $$('[data-step-panel]').forEach((panel) => {
+      const active = Number(panel.dataset.stepPanel) === 3;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+    $$('[data-go-step]').forEach((button) => {
+      const active = Number(button.dataset.goStep) === 3;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+    });
+    requestAnimationFrame(revealVisible);
+    if (shouldScroll) $('.oab-steps').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function createBumpedScenario(increment) {
+    if (state.scenarios.length >= 4) return;
+    const baseId = Number($('#oab-quick-base').value);
+    const base = state.scenarios.find((scenario) => scenario.id === baseId) || state.scenarios[0];
+    const baseIndex = state.scenarios.indexOf(base);
+    const copy = {
+      id: nextScenarioId++,
+      label: `${letters[baseIndex]}＋${increment.toFixed(1)}%`,
+      presetKey: 'custom',
+      steps: base.steps.map((step) => ({ ...step, rate: Math.min(20, step.rate + increment) }))
+    };
+    state.scenarios.push(copy);
+    runSimulation(false);
+    $('#oab-quick-message').textContent = `${copy.label}を追加して再計算しました。元のシナリオは変更していません。`;
+  }
+
+  function conditionsText() {
+    const options = getLoanOptions();
+    const lines = [`借入額：${man(options.principal)}`, `期間：${options.termYears}年`, `借入開始：${options.startMonth || '未指定'}`, '', ...state.scenarios.flatMap((scenario, index) => {
+      const steps = Core.normalizeSteps(scenario.steps, options.termYears);
+      return [`シナリオ${letters[index]}：${scenario.label}`, ...steps.map((step, stepIndex) => {
+        const next = steps[stepIndex + 1];
+        const range = next ? `${step.startYear}〜${next.startYear - 1}年` : `${step.startYear}年以降`;
+        return `${range}：${step.rate.toFixed(3)}％`;
+      }), ''];
+    }), '※将来の金利を予測・保証するものではありません。'];
+    return lines.join('\n');
+  }
+
+  async function copyConditions() {
+    const status = $('#oab-tool-status');
+    try {
+      await navigator.clipboard.writeText(conditionsText());
+      status.textContent = 'シミュレーション条件をコピーしました。';
+    } catch (error) {
+      const area = document.createElement('textarea');
+      area.value = conditionsText();
+      root.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      status.textContent = 'シミュレーション条件をコピーしました。';
+    }
+  }
+
+  function bindEvents() {
+    $$('[data-go-step]').forEach((button) => button.addEventListener('click', () => goToStep(Number(button.dataset.goStep))));
+    $$('[data-next-step]').forEach((button) => button.addEventListener('click', () => goToStep(Number(button.dataset.nextStep))));
+    $('[data-term-buttons]').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-term]');
+      if (!button) return;
+      selectedTerm = Number(button.dataset.term);
+      $('#oab-custom-term').value = '';
+      $$('[data-term]').forEach((item) => item.classList.toggle('is-selected', item === button));
+    });
+    $('#oab-custom-term').addEventListener('input', () => $$('[data-term]').forEach((item) => item.classList.remove('is-selected')));
+    ['#oab-loan-amount', '#oab-annual-income', '#oab-net-income', '#oab-bonus-payment'].forEach((selector) => {
+      const input = $(selector);
+      input.addEventListener('focus', () => { input.value = numberValue(input.value) || ''; });
+      input.addEventListener('blur', () => formatInputNumber(input));
+    });
+    $('#oab-scenario-list').addEventListener('change', handleScenarioInput);
+    $('#oab-scenario-list').addEventListener('input', handleScenarioInput);
+    $('#oab-scenario-list').addEventListener('click', handleScenarioClick);
+    $('#oab-add-scenario').addEventListener('click', () => {
+      if (state.scenarios.length >= 4) return;
+      const presetKey = state.scenarios.length === 2 ? 'gradual' : 'custom';
+      state.scenarios.push({ id: nextScenarioId++, label: presets[presetKey].label, presetKey, steps: cloneSteps(presets[presetKey].steps) });
+      renderScenarios();
+    });
+    $('#oab-run-simulation').addEventListener('click', () => runSimulation(true));
+    $$('[data-rate-bump]').forEach((button) => button.addEventListener('click', () => createBumpedScenario(Number(button.dataset.rateBump))));
+    $('#oab-copy-conditions').addEventListener('click', copyConditions);
+    $('#oab-print-result').addEventListener('click', () => window.print());
+    $('.oab-term-switch').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-result-term]');
+      if (!button) return;
+      const term = Number(button.dataset.resultTerm);
+      $$('[data-result-term]').forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('is-selected', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      $$('[data-term-card]').forEach((card) => card.classList.toggle('is-selected', Number(card.dataset.termCard) === term));
+    });
+  }
+
+  const metricStyle = document.createElement('style');
+  metricStyle.textContent = `#oab-mortgage-simulator-v1 .oab-metric-list{display:grid;gap:9px;margin:20px 0 16px;padding:0;list-style:none}#oab-mortgage-simulator-v1 .oab-metric-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-bottom:8px;border-bottom:1px solid var(--oab-line)}#oab-mortgage-simulator-v1 .oab-metric-list span{display:flex;align-items:center;gap:7px;color:var(--oab-muted);font-size:10px}#oab-mortgage-simulator-v1 .oab-metric-list i{width:7px;height:7px;background:var(--row-color)}#oab-mortgage-simulator-v1 .oab-metric-list b{font-size:18px;white-space:nowrap}`;
+  root.appendChild(metricStyle);
+  renderScenarios();
+  bindEvents();
+  setupReveal();
+})();
+
+
+</script>
